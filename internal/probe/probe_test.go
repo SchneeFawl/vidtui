@@ -2,6 +2,7 @@ package probe_test
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/SchneeFawl/vidtui/internal/probe"
@@ -10,14 +11,14 @@ import (
 func TestParseValidFixture(t *testing.T) {
 	f, err := os.Open("testdata/valid.json")
 	if err != nil {
-		t.Fatalf("failed to open file: %v", err)
+		t.Fatalf("failed to open fixture: %v", err)
 	}
 
 	defer f.Close()
 
 	info, err := probe.Parse(f)
 	if err != nil {
-		t.Fatalf("unexpected error parsing valid file: %v", err)
+		t.Fatalf("unexpected error parsing valid fixture: %v", err)
 	}
 
 	if info.Format.Filename != "valid_video.mp4" {
@@ -26,5 +27,22 @@ func TestParseValidFixture(t *testing.T) {
 
 	if len(info.Streams) != 2 {
 		t.Errorf("expected 2 streams but got %d", len(info.Streams))
+	}
+}
+
+func TestParseCorruptFixture(t *testing.T) {
+	f, err := os.Open("testdata/truncated.json")
+	if err != nil {
+		t.Fatalf("failed to open fixture: %v", err)
+	}
+	defer f.Close()
+
+	_, err = probe.Parse(f)
+	if err == nil {
+		t.Fatalf("expected error for corrupt JSON but got nil")
+	}
+
+	if !strings.Contains(err.Error(), "parse info") {
+		t.Errorf("expected wrapped error containing 'parse info' but got '%v'", err.Error())
 	}
 }
