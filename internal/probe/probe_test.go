@@ -58,4 +58,19 @@ func TestNilReader(t *testing.T) {
 	}
 }
 
-// func Test(t *testing.T) {}
+func TestMissingFormatKey(t *testing.T) {
+	f, err := os.Open("testdata/missing_key.json")
+	if err != nil {
+		t.Fatalf("failed to open fixture: %v", err)
+	}
+	defer f.Close()
+
+	_, err = probe.Parse(f)
+	if err == nil {
+		t.Fatalf("expected error for missing key but got nil")
+	}
+
+	if !strings.Contains(err.Error(), "missing format") {
+		t.Errorf("expected missing format error but got %v", err)
+	}
+}
