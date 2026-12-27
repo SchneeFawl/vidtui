@@ -22,7 +22,7 @@ func TestParseValidFixture(t *testing.T) {
 	}
 
 	if info.Format.Filename != "valid_video.mp4" {
-		t.Errorf("expected filename 'valid_video.mp4' but got '%s'", info.Format.FormatName)
+		t.Errorf("expected filename 'valid_video.mp4' but got '%s'", info.Format.Filename)
 	}
 
 	if len(info.Streams) != 2 {
@@ -46,3 +46,16 @@ func TestParseCorruptFixture(t *testing.T) {
 		t.Errorf("expected wrapped error containing 'parse info' but got '%v'", err.Error())
 	}
 }
+
+func TestNilReader(t *testing.T) {
+	_, err := probe.Parse(nil)
+	if err == nil {
+		t.Fatalf("expected error for nil reader but got nil")
+	}
+
+	if !strings.Contains(err.Error(), "nil reader") {
+		t.Errorf("expected wrapped error containing 'nil reader' but got '%v'", err.Error())
+	}
+}
+
+// func Test(t *testing.T) {}
