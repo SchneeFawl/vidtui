@@ -25,20 +25,22 @@ type Stream struct {
 }
 
 func Parse(r io.Reader) (Info, error) {
+	var ErrNilReader = errors.New("nil reader")
 	if r == nil {
-		return Info{}, fmt.Errorf("parse info: %w", errors.New("nil reader"))
+		return Info{}, fmt.Errorf("parse info: %w", ErrNilReader)
 	}
-
 	var info Info
 
 	err := json.NewDecoder(r).Decode(&info)
 
-	if (info.Format == nil) {
-		return Info{}, fmt.Errorf("parse info: %w", errors.New("missing format"))
-	}
-
 	if err != nil {
 		return Info{}, fmt.Errorf("parse info: %w", err)
 	}
+
+	var ErrMissingFormat = errors.New("missing format")
+	if (info.Format == nil) {
+		return Info{}, fmt.Errorf("parse info: %w", ErrMissingFormat)
+	}
+
 	return info, nil
 }
