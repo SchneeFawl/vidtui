@@ -24,8 +24,10 @@ type Stream struct {
 	CodecType string `json:"codec_type"`
 }
 
+var ErrNilReader = errors.New("nil reader")
+var ErrMissingFormat = errors.New("missing format")
+
 func Parse(r io.Reader) (Info, error) {
-	var ErrNilReader = errors.New("nil reader")
 	if r == nil {
 		return Info{}, fmt.Errorf("parse info: %w", ErrNilReader)
 	}
@@ -37,7 +39,6 @@ func Parse(r io.Reader) (Info, error) {
 		return Info{}, fmt.Errorf("parse info: %w", err)
 	}
 
-	var ErrMissingFormat = errors.New("missing format")
 	if (info.Format == nil) {
 		return Info{}, fmt.Errorf("parse info: %w", ErrMissingFormat)
 	}

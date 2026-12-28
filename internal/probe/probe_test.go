@@ -3,6 +3,7 @@ package probe_test
 import (
 	"os"
 	"strings"
+	"errors"
 	"testing"
 
 	"github.com/SchneeFawl/vidtui/internal/probe"
@@ -56,6 +57,10 @@ func TestNilReader(t *testing.T) {
 	if !strings.Contains(err.Error(), "nil reader") {
 		t.Errorf("expected wrapped error containing 'nil reader' but got '%v'", err.Error())
 	}
+
+	if !errors.Is(err, probe.ErrNilReader) {
+		t.Errorf("expected wrapped error containing 'nil reader' but got '%v'", err.Error())
+	}
 }
 
 func TestMissingFormatKey(t *testing.T) {
@@ -71,6 +76,10 @@ func TestMissingFormatKey(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), "missing format") {
+		t.Errorf("expected missing format error but got %v", err)
+	}
+
+	if !errors.Is(err, probe.ErrMissingFormat) {
 		t.Errorf("expected missing format error but got %v", err)
 	}
 }
