@@ -1,10 +1,12 @@
 package probe
 
 import (
-	"fmt"
-	"errors"
-	"io"
+	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os/exec"
 )
 
 type Info struct {
@@ -26,6 +28,7 @@ type Stream struct {
 
 var ErrNilReader = errors.New("nil reader")
 var ErrMissingFormat = errors.New("missing format")
+var ErrEmptyPath = errors.New("empty path")
 
 func Parse(r io.Reader) (Info, error) {
 	if r == nil {
@@ -44,4 +47,24 @@ func Parse(r io.Reader) (Info, error) {
 	}
 
 	return info, nil
+}
+
+func Probe(ctx context.Context, path string) (Info, error) {
+	if path == "" {
+		return Info{}, fmt.Errorf("probe info: %w", ErrEmptyPath)
+	}
+
+	cmd := exec.CommandContext(ctx,
+		"ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", path)
+
+	_, err := cmd.Output()
+	if err != nil {
+		if errors.Is(err, exec.ErrNotFound) {
+			return Info{}, fmt.Errorf("ffprobe not found in PATH (install ffmpeg)")
+		}
+
+		return Info{}, fmt.Errorf("ffprobe failed with the error: %w", err)
+	}
+
+	return Info{}, nil
 }
