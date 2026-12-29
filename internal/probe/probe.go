@@ -1,6 +1,7 @@
 package probe
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -57,14 +58,23 @@ func Probe(ctx context.Context, path string) (Info, error) {
 	cmd := exec.CommandContext(ctx,
 		"ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", path)
 
-	_, err := cmd.Output()
+	output, err := cmd.Output()
 	if err != nil {
 		if errors.Is(err, exec.ErrNotFound) {
-			return Info{}, fmt.Errorf("ffprobe not found in PATH (install ffmpeg)")
+			return Info{}, fmt.Errorf("ffprobe not found in PATH (install ffmpeg): %w", err)
+		}
+
+		if ctx.Err() != nil {
+			return Info{}, fmt.Errorf("ffprobe execution cancelled: %w", ctx.Err())
 		}
 
 		return Info{}, fmt.Errorf("ffprobe failed with the error: %w", err)
 	}
 
-	return Info{}, nil
+	info, err := Parse(bytes.NewReader(output))
+	if err != nil {
+		return Info{}, fmt.Errorf("ffprobe: %w", err)
+	}
+
+	return info, nil
 }
