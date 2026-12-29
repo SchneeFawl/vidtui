@@ -1,9 +1,9 @@
 package probe_test
 
 import (
+	"errors"
 	"os"
 	"strings"
-	"errors"
 	"testing"
 
 	"github.com/SchneeFawl/vidtui/internal/probe"

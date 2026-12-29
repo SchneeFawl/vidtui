@@ -11,18 +11,18 @@ import (
 )
 
 type Info struct {
-	Format *Format `json:"format"`
+	Format  *Format  `json:"format"`
 	Streams []Stream `json:"streams"`
 }
 
 type Format struct {
-	Filename string `json:"filename"`
+	Filename   string `json:"filename"`
 	FormatName string `json:"format_name"`
-	Duration string `json:"duration"`
+	Duration   string `json:"duration"`
 }
 
 type Stream struct {
-	Index int `json:"index"`
+	Index     int    `json:"index"`
 	CodecName string `json:"codec_name"`
 	CodecType string `json:"codec_type"`
 }
@@ -43,7 +43,7 @@ func Parse(r io.Reader) (Info, error) {
 		return Info{}, fmt.Errorf("parse info: %w", err)
 	}
 
-	if (info.Format == nil) {
+	if info.Format == nil {
 		return Info{}, fmt.Errorf("parse info: %w", ErrMissingFormat)
 	}
 

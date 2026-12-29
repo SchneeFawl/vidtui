@@ -1,9 +1,9 @@
 package probe
 
 import (
+	"errors"
 	"fmt"
 	"strings"
-	"errors"
 	"time"
 )
 
