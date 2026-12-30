@@ -1,8 +1,10 @@
 package probe_test
 
 import (
+	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 
@@ -81,5 +83,29 @@ func TestMissingFormatKey(t *testing.T) {
 
 	if !errors.Is(err, probe.ErrMissingFormat) {
 		t.Errorf("expected missing format error but got %v", err)
+	}
+}
+
+func TestMissingFfprobe(t *testing.T) {
+	t.Setenv("PATH", "/nonexistent")
+	_, err := probe.Probe(context.Background(), "x.mp4")
+
+	if err == nil {
+		t.Fatalf("expected error for missing ffprobe in PATH but got nil")
+	}
+
+	if !errors.Is(err, exec.ErrNotFound) {
+		t.Errorf("expected ErrNotFound but got %v", err)
+	}
+}
+
+func TestEmptyPath(t *testing.T) {
+	_, err := probe.Probe(context.Background(), "")
+	if err == nil {
+		t.Fatalf("expected error for empty path")
+	}
+
+	if !errors.Is(err, probe.ErrEmptyPath) {
+		t.Errorf("expected ErrEmptyPath but got %v", err)
 	}
 }
