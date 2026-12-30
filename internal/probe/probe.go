@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"strings"
 )
 
 type Info struct {
@@ -51,7 +52,7 @@ func Parse(r io.Reader) (Info, error) {
 }
 
 func Probe(ctx context.Context, path string) (Info, error) {
-	if path == "" {
+	if strings.TrimSpace(path) == "" {
 		return Info{}, fmt.Errorf("probe info: %w", ErrEmptyPath)
 	}
 
@@ -60,15 +61,22 @@ func Probe(ctx context.Context, path string) (Info, error) {
 
 	output, err := cmd.Output()
 	if err != nil {
-		if errors.Is(err, exec.ErrNotFound) {
-			return Info{}, fmt.Errorf("ffprobe not found in PATH (install ffmpeg): %w", err)
-		}
-
 		if ctx.Err() != nil {
 			return Info{}, fmt.Errorf("ffprobe execution cancelled: %w", ctx.Err())
 		}
 
-		return Info{}, fmt.Errorf("ffprobe failed with the error: %w", err)
+		if errors.Is(err, exec.ErrNotFound) {
+			return Info{}, fmt.Errorf("ffprobe not found in PATH (install ffmpeg): %w", err)
+		}
+
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			return Info{}, fmt.Errorf(
+				"ffprobe exited with error code %d: %s",
+				exitErr.ExitCode(),
+				strings.TrimSpace(string(exitErr.Stderr)),
+			)
+		}
 	}
 
 	info, err := Parse(bytes.NewReader(output))
