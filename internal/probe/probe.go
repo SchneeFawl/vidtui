@@ -77,6 +77,8 @@ func Probe(ctx context.Context, path string) (Info, error) {
 				strings.TrimSpace(string(exitErr.Stderr)),
 			)
 		}
+
+		return Info{}, fmt.Errorf("ffprobe failed: %w", err)
 	}
 
 	info, err := Parse(bytes.NewReader(output))
