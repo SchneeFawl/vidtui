@@ -1,9 +1,9 @@
 package main
 
 import (
-	"fmt"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -31,15 +31,21 @@ func realMain() int {
 	}
 
 	err := run(ctx, os.Args[1])
+
+	if errors.Is(ctx.Err(), context.Canceled) {
+		fmt.Fprintln(os.Stderr, "vidtui: interrupted by user")
+		return 130
+	}
+
 	if err != nil {
 		switch {
 		case errors.Is(err, probe.ErrEmptyPath):
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
-			fmt.Println("hint: use a valid video path")
+			fmt.Fprintln(os.Stdout, "hint: use a valid video path")
 			return 2
 		case errors.Is(err, exec.ErrNotFound):
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
-			fmt.Println("hint: install ffprobe or add it to PATH")
+			fmt.Fprintln(os.Stdout, "hint: install ffprobe or add it to PATH")
 			return 127
 		default:
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
