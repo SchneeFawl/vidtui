@@ -14,6 +14,10 @@ import (
 )
 
 func main() {
+	os.Exit(realMain())
+}
+
+func realMain() int {
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
 		os.Interrupt,
@@ -21,22 +25,29 @@ func main() {
 	)
 	defer stop()
 
+	if len(os.Args) < 2 {
+		fmt.Fprintln(os.Stderr, "vidtui: missing operand")
+		return 2
+	}
+
 	err := run(ctx, os.Args[1])
 	if err != nil {
 		switch {
 		case errors.Is(err, probe.ErrEmptyPath):
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
-			fmt.Println("hint: use a valid path to the video")
-			os.Exit(2)
+			fmt.Println("hint: use a valid video path")
+			return 2
 		case errors.Is(err, exec.ErrNotFound):
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
 			fmt.Println("hint: install ffprobe or add it to PATH")
-			os.Exit(127)
+			return 127
 		default:
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
-			os.Exit(1)
+			return 1
 		}
 	}
+
+	return 0
 }
 
 func run(ctx context.Context, path string) error {
