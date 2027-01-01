@@ -27,6 +27,7 @@ func realMain() int {
 
 	if len(os.Args) < 2 {
 		fmt.Fprintln(os.Stderr, "vidtui: missing operand")
+		fmt.Fprintln(os.Stderr, "usage: vidtui <path>")
 		return 2
 	}
 
@@ -41,11 +42,11 @@ func realMain() int {
 		switch {
 		case errors.Is(err, probe.ErrEmptyPath):
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
-			fmt.Fprintln(os.Stdout, "hint: use a valid video path")
+			fmt.Fprintln(os.Stderr, "hint: use a valid video path")
 			return 2
 		case errors.Is(err, exec.ErrNotFound):
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
-			fmt.Fprintln(os.Stdout, "hint: install ffprobe or add it to PATH")
+			fmt.Fprintln(os.Stderr, "hint: install ffprobe or add it to PATH")
 			return 127
 		default:
 			fmt.Fprintln(os.Stderr, "vidtui:", err)
@@ -57,10 +58,14 @@ func realMain() int {
 }
 
 func run(ctx context.Context, path string) error {
-	_, err := probe.Probe(ctx, path)
+	info, err := probe.Probe(ctx, path)
 	if err != nil {
 		return err
 	}
+
+	fmt.Fprintf(os.Stdout, "File: %q\n", info.Format.Filename)
+	fmt.Fprintf(os.Stdout, "Duration: %s\n", info.Format.Duration)
+	fmt.Fprintf(os.Stdout, "Streams: %d\n", len(info.Streams))
 
 	return nil
 }
